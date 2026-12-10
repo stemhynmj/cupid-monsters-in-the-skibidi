@@ -165,12 +165,12 @@ function love.draw()
   
     local sy = love.graphics.getHeight() / background:getHeight()
   love.graphics.draw(background, 0,0,0,sx,sy)
-  love.graphics.print("Score: " .. score, 600, 20)
+  love.graphics.print("Score: " .. score, 450, 20)
    love.graphics.print("lives: " .. lives, 20, 20)
   
   love.graphics.setColor(1, 0.36, 0.6)
   -- love.graphics.love.graphics.setColor(0.1,0.5,0)
-     love.graphics.print("Wave: " .. wave, 300, 20)
+     love.graphics.print("Wave: " .. wave, 300, 520)
   love.graphics.setColor(0.16, 0.62, 0.56)
 
    love.graphics.circle("fill", middle.x, middle.y, circle.bigr, 8)
@@ -241,7 +241,7 @@ elseif state == "gameover" then
       love.graphics.setFont(font2)
     love.graphics.draw(gameover, 200, 100, 0, 4, 4) -- x, y, rotation, scale x, scale y
 
-      love.graphics.print("GAME OVER,\nPress R key to restart", middle.x-250, middle.y )
+      love.graphics.print("GAME OVER, \nYour Score: " .. score .. "\nPress R key to restart", 100, middle.y )
     -- love.graphics.print
 -- sprites/gameover.png: 71×9
 

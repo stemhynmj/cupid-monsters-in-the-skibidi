@@ -1,6 +1,6 @@
 # Monster annihilator
 
-[![Monster annihilator](https://cupid.hackclub.com/api/games/8h9tf2j143/thumbnail.png?v=8df498ea111c)](https://cupid.hackclub.com/play/8h9tf2j143)
+[![Monster annihilator](https://cupid.hackclub.com/api/games/8h9tf2j143/thumbnail.png?v=63a234d571a3)](https://cupid.hackclub.com/play/8h9tf2j143)
 
 Destroy monsters before they dissapear
 
