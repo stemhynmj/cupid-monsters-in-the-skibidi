@@ -2,15 +2,20 @@ local middle ={
   x = love.graphics.getWidth() / 2,
   y = love.graphics.getHeight() / 2,
 }
+local wave =0
+local wavechange =0
 local monsteratio=2
 local cannonsize = 2
-
+local lives = 5
 local frame = 0
-local damage = 3
+local damage = 100
 local mult = 5
-local maxhealth =100
+local maxhealth =50
 local time =5
+local maxtime = 4
+local timemult = 0.025
 local score = 0
+local monsternumber = 3
 local circle ={
   bigr = 150,
   smallr =25,
@@ -110,7 +115,8 @@ for i = 0, 1 do
 end
  monsteroffset = monsterimg.image:getHeight() * monsteratio /2
   love.graphics.setFont(font)
-
+background = love.graphics.newImage("sprites/bg.png")
+  background:setFilter("nearest","nearest")
 -- in love.update(dt):
 
 -- in love.draw():
@@ -123,16 +129,24 @@ function love.draw()
   -- sprites/cannon.png: 2 frames of 32×32, 8 fps
 
  
-  love.graphics.clear(0.55, 0.5, 0.7)
+  -- love.graphics.clear(0.55, 0.5, 0.7)
     love.graphics.setColor(1, 1, 1)
-   love.graphics.print("Score: " .. score, 20, 20)
+   local sx = love.graphics.getWidth() / background:getWidth()
+  
+    local sy = love.graphics.getHeight() / background:getHeight()
+  love.graphics.draw(background, 0,0,0,sx,sy)
+  love.graphics.print("Score: " .. score, 600, 20)
+   love.graphics.print("lives: " .. lives, 20, 20)
   
   love.graphics.setColor(1, 0.36, 0.6)
   -- love.graphics.love.graphics.setColor(0.1,0.5,0)
-     love.graphics.print("times: " .. time, 150, 20)
+     love.graphics.print("Wave: " .. wave, 300, 20)
+  love.graphics.setColor(0.16, 0.62, 0.56)
 
    love.graphics.circle("fill", middle.x, middle.y, circle.bigr, 8)
-   love.graphics.circle("fill", middle.x+extended, middle.y, circle.smallr) --r
+  love.graphics.setColor(1, 0.36, 0.6)
+   
+  love.graphics.circle("fill", middle.x+extended, middle.y, circle.smallr) --r
    love.graphics.circle("fill", middle.x, middle.y+extended,circle.smallr) --d
    love.graphics.circle("fill", middle.x-extended, middle.y,circle.smallr) --l
    love.graphics.circle("fill", middle.x, middle.y-extended,circle.smallr) --u
@@ -181,6 +195,7 @@ local last =0
 
 
 function love.update(dt)
+  
 cannon.time = cannon.time + dt
   monsterimg.time = monsterimg.time + dt
   for _,i in pairs(keypressed) do
@@ -189,11 +204,25 @@ cannon.time = cannon.time + dt
 
   time= time + dt
   ok = 0
-  if (time >=2)then
-    time = time - 2
+  local tk = maxhealth / damage
+  local lb = monsternumber * tk
+  -- timemult = math.sqrt()
+  if (time >= maxtime)then
+    
+    time = time - maxtime
+    
+    maxtime= maxtime - timemult
     ok =1
   else ok = 0
   end
+  if (ok==1) then 
+    wave = wave+1
+    wavechage =1
+  else 
+    wavechage=0
+  end
+  if ( ok == 1 and wave %10 ==0 and monsternumber< 5) then monsternumber = monsternumber+1 end
+
   keys= {
     love.keyboard.isDown("right") or love.keyboard.isDown("d") ,
     love.keyboard.isDown("left") or love.keyboard.isDown("z") ,
@@ -201,62 +230,75 @@ cannon.time = cannon.time + dt
     love.keyboard.isDown("down") or love.keyboard.isDown("s") 
   }
  if(keys[1] and not keys[2] and not keys[3] and not keys[4])then
+      keypressed.r=1
     
     if (monster.r >0) then
-      monster.r= monster.r - damage
+      monster.r= monster.r - damage *dt
       score = score + mult
-      keypressed.r=1
   end end
  if(keys[1] and not keys[2] and  keys[3] and not keys[4])then
-    if (monster.ur >0) then
-      monster.ur= monster. ur - damage
-      score = score + mult
       keypressed.ur=1
+
+    if (monster.ur >0) then
+      monster.ur= monster. ur - damage *dt
+      score = score + mult
   end end
  if(keys[1] and not keys[2] and not keys[3] and  keys[4])then
-    if (monster.dr >0) then
-      monster.dr= monster.dr - damage
-      score = score + mult
       keypressed.dr = 1
+
+    if (monster.dr >0) then
+      monster.dr= monster.dr - damage *dt
+      score = score + mult
       end end
  if(not keys[1] and  keys[2] and not keys[3] and not keys[4])then
-    if (monster.l >0) then
-      monster.l= monster.l - damage
-      score = score + mult
       keypressed.l = 1
+
+    if (monster.l >0) then
+      monster.l= monster.l - damage *dt
+      score = score + mult
       end end
  if(not keys[1] and  keys[2] and  keys[3] and not keys[4])then
-    if (monster.ul >0) then
-      monster.ul= monster.ul - damage
-      score = score + mult
   keypressed.ul = 1
+
+    if (monster.ul >0) then
+      monster.ul= monster.ul - damage *dt
+      score = score + mult
       
       end end
  if(not keys[1] and  keys[2] and not keys[3] and  keys[4])then
-    if (monster.dl >0) then
-      monster.dl= monster.dl - damage
-      score = score + mult
       keypressed.dl = 1
+
+    if (monster.dl >0) then
+      monster.dl= monster.dl - damage *dt
+      score = score + mult
       end end
  if(not keys[1] and not keys[2] and  keys[3] and not keys[4])then
-    if (monster.u >0) then
-      monster.u= monster.u - damage
-      score = score + mult
       keypressed.u =1 
+
+    if (monster.u >0) then
+      monster.u= monster.u - damage *dt
+      score = score + mult
        end end
  if(not keys[1] and not keys[2] and not keys[3] and keys[4])then
+          keypressed.d = 1
     if (monster.d >0) then
-      monster.d= monster.d - damage
+      monster.d= monster.d - damage *dt
       score = score + mult
-      keypressed.d = 1
       end end  
 current = 0
   
+if (ok == 1)then
+for _, health in pairs(monster) do 
+  if health > 0 then 
+        monster[_] = 0
+      lives = lives - 1
+      end
+end end
 for _, health in pairs(monster) do 
   if health >0 then current= current +1 end
 end
 
-while (ok == 1 and current <4) do
+while (ok == 1 and current < monsternumber) do
       local rnd = dir[math.random(#dir)]
       if (monster[rnd] <= 0)then
         current = current +1 
