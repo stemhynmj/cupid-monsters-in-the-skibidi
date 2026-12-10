@@ -2,6 +2,10 @@ local middle ={
   x = love.graphics.getWidth() / 2,
   y = love.graphics.getHeight() / 2,
 }
+local monsteratio=2
+local cannonsize = 2
+
+local frame = 0
 local damage = 3
 local mult = 5
 local maxhealth =100
@@ -12,17 +16,19 @@ local circle ={
   smallr =25,
   smallestr =10
 }
+local font = love.graphics.newFont(24)
+local monsteroffset =0
 local s = math.sin(math.rad(45))*(circle.bigr+circle.smallr)
 local extended =circle.bigr + circle.smallr
 local sextended =circle.bigr+ circle.smallestr
 local current=0
-local dir = {  'r',
-  'd',
-  'l',
-  'u',
-  'dl',
-  'dr',
+local dir = {  'u',
   'ur',
+  'r',
+  'dr',
+  'd',
+  'dl',
+  'l',
   'ul'
 }
 local commands = {
@@ -41,27 +47,86 @@ local commands = {
  ur = function() love.graphics.circle("fill", middle.x+s, middle.y-s,circle.smallestr)
   end, 
  ul = function() love.graphics.circle("fill", middle.x-s, middle.y-s,circle.smallestr)  
-  end,
+  end
 }
+local monsterframe = 0
+local monsterprint = {
   
+ r = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x+extended - monsteroffset, middle.y-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ d = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x - monsteroffset, middle.y+extended-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ l = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x-extended - monsteroffset, middle.y-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ u = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x - monsteroffset, middle.y-extended-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ dl = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x-s - monsteroffset, middle.y+s-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ dr = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x+s - monsteroffset, middle.y+s-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ ur = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x+s- monsteroffset, middle.y-s-monsteroffset, 0, monsteratio, monsteratio)
+  end, 
+ ul = function() love.graphics.draw(monsterimg.image, monsterimg.quads[monsterframe],  middle.x-s - monsteroffset, middle.y-s-monsteroffset, 0,monsteratio,monsteratio)  
+  end
+  
+
+}
+local keynumber = 0
+local keypressed ={
+    r=0,
+  ur=0,
+  r=0,
+  dr=0,
+  d=0,
+  dl=0,
+  l=0,
+  ul=0
+}
+
  
 local monster=
 {
-  r=0,
+  u=0,
   d=0,
   l=0,
-  u=0,
+  r=0,
   dl=0,
   dr=0,
   ur=0,
-  ul=0,
+  ul=0
  }
 
+function love.load()
+   cannon = { image = love.graphics.newImage("sprites/cannon.png"), quads = {}, fps = 8, time = 0 }
+cannon.image:setFilter("nearest", "nearest")
+for i = 0, 1 do
+  cannon.quads[i + 1] = love.graphics.newQuad(i * 32, 0, 32, 32, cannon.image)
+end
+  -- sprites/monster.png: 2 frames of 32×32, 3 fps
+ monsterimg = { image = love.graphics.newImage("sprites/monster.png"), quads = {}, fps = 3, time = 0 }
+monsterimg.image:setFilter("nearest", "nearest")
+for i = 0, 1 do
+  monsterimg.quads[i + 1] = love.graphics.newQuad(i * 24, 0, 24, 24, monsterimg.image)
+end
+ monsteroffset = monsterimg.image:getHeight() * monsteratio /2
+  love.graphics.setFont(font)
+
+-- in love.update(dt):
+
+-- in love.draw():
+
+
+end
+  
+
 function love.draw()
+  -- sprites/cannon.png: 2 frames of 32×32, 8 fps
+
+ 
   love.graphics.clear(0.55, 0.5, 0.7)
     love.graphics.setColor(1, 1, 1)
    love.graphics.print("Score: " .. score, 20, 20)
-
+  
   love.graphics.setColor(1, 0.36, 0.6)
   -- love.graphics.love.graphics.setColor(0.1,0.5,0)
      love.graphics.print("times: " .. time, 150, 20)
@@ -79,23 +144,49 @@ function love.draw()
     -- for _, d in ipairs(dir) do
     --   print(d, monster[d])
     -- end
+         monsterframe = math.floor(monsterimg.time * monsterimg.fps) % #monsterimg.quads + 1
   
     for _,d in ipairs(dir) do
     if (monster[d] > 0) then
-      love.graphics.setColor(0.2,0.2,0.2)
-      commands[d]()
+            love.graphics.setColor(1,1,1)
+
+      monsterprint[d]()
+   
     else 
-      love.graphics.setColor(1,1,1)
-      commands[d]()
+      love.graphics.setColor(0.5,0.5,1)
+         commands[d]()
+   
     end
   end
+  love.graphics.setColor(1,1,1)
+  -- in love.draw():
+local cannonframe = math.floor(cannon.time * cannon.fps) % #cannon.quads + 1
+    -- local scaleX = box.w / cannon:getWidth()
+  -- local scaleY = box.h / cannon:getHeight()
+  local cannonoffset = cannon.image:getHeight() /2
+
+  local j = 0
+  for _,d in ipairs(dir)do 
+    if (keypressed[d]==1)then
+      love.graphics.draw(cannon.image, cannon.quads[cannonframe], middle.x-cannonoffset, middle.y-cannonoffset,math.rad(45*j) , cannonsize, cannonsize, 16, 16)
+    end
+    j=j+1
+  end
   
+ 
+
   
 end
 local last =0
 
 
 function love.update(dt)
+cannon.time = cannon.time + dt
+  monsterimg.time = monsterimg.time + dt
+  for _,i in pairs(keypressed) do
+    keypressed[_]=0
+  end
+
   time= time + dt
   ok = 0
   if (time >=2)then
@@ -110,64 +201,67 @@ function love.update(dt)
     love.keyboard.isDown("down") or love.keyboard.isDown("s") 
   }
  if(keys[1] and not keys[2] and not keys[3] and not keys[4])then
+    
     if (monster.r >0) then
       monster.r= monster.r - damage
       score = score + mult
+      keypressed.r=1
   end end
  if(keys[1] and not keys[2] and  keys[3] and not keys[4])then
     if (monster.ur >0) then
       monster.ur= monster. ur - damage
       score = score + mult
-
-            
+      keypressed.ur=1
   end end
  if(keys[1] and not keys[2] and not keys[3] and  keys[4])then
     if (monster.dr >0) then
       monster.dr= monster.dr - damage
       score = score + mult
-      
+      keypressed.dr = 1
       end end
  if(not keys[1] and  keys[2] and not keys[3] and not keys[4])then
     if (monster.l >0) then
       monster.l= monster.l - damage
       score = score + mult
-      
+      keypressed.l = 1
       end end
  if(not keys[1] and  keys[2] and  keys[3] and not keys[4])then
     if (monster.ul >0) then
       monster.ul= monster.ul - damage
       score = score + mult
-
+  keypressed.ul = 1
       
       end end
  if(not keys[1] and  keys[2] and not keys[3] and  keys[4])then
     if (monster.dl >0) then
       monster.dl= monster.dl - damage
       score = score + mult
-      
+      keypressed.dl = 1
       end end
  if(not keys[1] and not keys[2] and  keys[3] and not keys[4])then
     if (monster.u >0) then
       monster.u= monster.u - damage
       score = score + mult
+      keypressed.u =1 
        end end
  if(not keys[1] and not keys[2] and not keys[3] and keys[4])then
     if (monster.d >0) then
       monster.d= monster.d - damage
       score = score + mult
+      keypressed.d = 1
       end end  
 current = 0
+  
 for _, health in pairs(monster) do 
   if health >0 then current= current +1 end
 end
 
-if (ok == 1 and current <3)then
-    for i =1,3 do
+while (ok == 1 and current <4) do
       local rnd = dir[math.random(#dir)]
       if (monster[rnd] <= 0)then
         current = current +1 
         monster[rnd] = maxhealth
         end
     end
-end
+
 end

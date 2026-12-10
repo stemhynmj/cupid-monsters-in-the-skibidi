@@ -1,8 +1,8 @@
-# Monsters in the skibidi
+# Monster annihilator
 
-[![Monsters in the skibidi](https://cupid.hackclub.com/api/games/8h9tf2j143/thumbnail.png?v=b85a2aa3ab3a)](https://cupid.hackclub.com/play/8h9tf2j143)
+[![Monster annihilator](https://cupid.hackclub.com/api/games/8h9tf2j143/thumbnail.png?v=8df498ea111c)](https://cupid.hackclub.com/play/8h9tf2j143)
 
-This is my first game, as a newbie, I don't have enough assets to upload the sprites rn, I will work on them later, however you can play this "still in production" game with your arrow controls and 'awsd' keys.
+Destroy monsters before they dissapear
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/8h9tf2j143)**
 
