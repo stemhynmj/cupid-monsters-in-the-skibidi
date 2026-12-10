@@ -2,6 +2,7 @@ local middle ={
   x = love.graphics.getWidth() / 2,
   y = love.graphics.getHeight() / 2,
 }
+local state = "title"
 local wave =0
 local wavechange =0
 local monsteratio=2
@@ -13,7 +14,7 @@ local mult = 5
 local maxhealth =50
 local time =5
 local maxtime = 4
-local timemult = 0.025
+local timemult = 0.075
 local score = 0
 local monsternumber = 3
 local circle ={
@@ -22,6 +23,7 @@ local circle ={
   smallestr =10
 }
 local font = love.graphics.newFont(24)
+local font2 = love.graphics.newFont(50)
 local monsteroffset =0
 local s = math.sin(math.rad(45))*(circle.bigr+circle.smallr)
 local extended =circle.bigr + circle.smallr
@@ -78,7 +80,7 @@ local monsterprint = {
 }
 local keynumber = 0
 local keypressed ={
-    r=0,
+    u=0,
   ur=0,
   r=0,
   dr=0,
@@ -101,6 +103,29 @@ local monster=
   ul=0
  }
 
+function reset()
+  for _,x in ipairs(dir) do 
+    keypressed[x]= 0
+    monster[x]=0
+    -- state= "title"
+  end
+  lives = 5
+  state = "title"
+wave =0
+wavechange =0
+monsteratio=2
+cannonsize = 2
+lives = 5
+frame = 0
+damage = 100
+mult = 5
+maxhealth =50
+time =5
+maxtime = 4
+timemult = 0.025
+score = 0
+monsternumber =3 
+end
 function love.load()
    cannon = { image = love.graphics.newImage("sprites/cannon.png"), quads = {}, fps = 8, time = 0 }
 cannon.image:setFilter("nearest", "nearest")
@@ -118,16 +143,21 @@ end
 background = love.graphics.newImage("sprites/bg.png")
   background:setFilter("nearest","nearest")
 -- in love.update(dt):
+ gameover = love.graphics.newImage("sprites/gameover.png")
+gameover:setFilter("nearest", "nearest") -- keeps the pixels sharp when the image is scaled
 
 -- in love.draw():
+  state = "title"
 
 
 end
   
 
 function love.draw()
+  if (state == "playing")
+    then 
   -- sprites/cannon.png: 2 frames of 32×32, 8 fps
-
+  
  
   -- love.graphics.clear(0.55, 0.5, 0.7)
     love.graphics.setColor(1, 1, 1)
@@ -182,7 +212,7 @@ local cannonframe = math.floor(cannon.time * cannon.fps) % #cannon.quads + 1
   local j = 0
   for _,d in ipairs(dir)do 
     if (keypressed[d]==1)then
-      love.graphics.draw(cannon.image, cannon.quads[cannonframe], middle.x-cannonoffset, middle.y-cannonoffset,math.rad(45*j) , cannonsize, cannonsize, 16, 16)
+      love.graphics.draw(cannon.image, cannon.quads[cannonframe], middle.x-cannonoffset +16, middle.y-cannonoffset+16,math.rad(45*j) , cannonsize, cannonsize, 16, 16)
     end
     j=j+1
   end
@@ -190,12 +220,41 @@ local cannonframe = math.floor(cannon.time * cannon.fps) % #cannon.quads + 1
  
 
   
+elseif state == "title" then
+    love.graphics.setColor(1, 1, 1)
+   local sx = love.graphics.getWidth() / background:getWidth()
+  
+    local sy = love.graphics.getHeight() / background:getHeight()
+  love.graphics.draw(background, 0,0,0,sx,sy)
+      love.graphics.setFont(font2)
+        love.graphics.setColor(1, 1, 1)
+
+      love.graphics.print("->Welcome to the game,\nPress R key to start\n->Hold arrow keys \nor awsd to fire cannon", middle.x-250, middle.y-100 )
+    -- love.graphics.print
+
+elseif state == "gameover" then
+    love.graphics.setColor(1, 1, 1)
+   local sx = love.graphics.getWidth() / background:getWidth()
+  
+    local sy = love.graphics.getHeight() / background:getHeight()
+  love.graphics.draw(background, 0,0,0,sx,sy)
+      love.graphics.setFont(font2)
+    love.graphics.draw(gameover, 200, 100, 0, 4, 4) -- x, y, rotation, scale x, scale y
+
+      love.graphics.print("GAME OVER,\nPress R key to restart", middle.x-250, middle.y )
+    -- love.graphics.print
+-- sprites/gameover.png: 71×9
+
+-- in love.draw():
+
+
+end
 end
 local last =0
 
 
 function love.update(dt)
-  
+  if state == "playing" then
 cannon.time = cannon.time + dt
   monsterimg.time = monsterimg.time + dt
   for _,i in pairs(keypressed) do
@@ -210,14 +269,14 @@ cannon.time = cannon.time + dt
   if (time >= maxtime)then
     
     time = time - maxtime
-    
+            maxhealth= math.max(maxhealth-2, 1)
     maxtime= maxtime - timemult
     ok =1
   else ok = 0
   end
   if (ok==1) then 
     wave = wave+1
-    wavechage =1
+    wavechange =1
   else 
     wavechage=0
   end
@@ -225,7 +284,7 @@ cannon.time = cannon.time + dt
 
   keys= {
     love.keyboard.isDown("right") or love.keyboard.isDown("d") ,
-    love.keyboard.isDown("left") or love.keyboard.isDown("z") ,
+    love.keyboard.isDown("left") or love.keyboard.isDown("a") ,
     love.keyboard.isDown("up") or love.keyboard.isDown("w") ,
     love.keyboard.isDown("down") or love.keyboard.isDown("s") 
   }
@@ -294,6 +353,7 @@ for _, health in pairs(monster) do
       lives = lives - 1
       end
 end end
+    if lives <=0 then state = "gameover" end
 for _, health in pairs(monster) do 
   if health >0 then current= current +1 end
 end
@@ -306,4 +366,12 @@ while (ok == 1 and current < monsternumber) do
         end
     end
 
+
+elseif state == "title" and love.keyboard.isDown("r") then
+      state = "playing"
+  elseif state == "gameover" and love.keyboard.isDown("r") then
+      state = "playing"
+      reset()
+  end
 end
+  
