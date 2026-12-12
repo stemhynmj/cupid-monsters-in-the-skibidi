@@ -269,9 +269,9 @@ cannon.time = cannon.time + dt
   if (time >= maxtime)then
     
     time = time - maxtime
-            maxhealth= math.max(maxhealth-2, 1)
-    maxtime= maxtime - timemult
-    ok =1
+            maxhealth= math.max(maxhealth-2, 2)
+    maxtime= math.max( maxtime - timemult,1.2)
+      ok =1
   else ok = 0
   end
   if (ok==1) then 
